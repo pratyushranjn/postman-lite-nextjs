@@ -16,7 +16,7 @@ export default function HistoryList() {
 
     useEffect(() => {
         const fetchHistory = async () => {
-            const res = await axios.get(`http://localhost:3000/api/history?page=${page}`);
+            const res = await axios.get(`/api/history?page=${page}`);
             setHistory(res.data.history);
             setTotalPages(res.data.totalPages);
         };

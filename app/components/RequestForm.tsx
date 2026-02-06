@@ -15,11 +15,11 @@ export default function RequestForm() {
         setResponse("");
 
         try {
-            const res = await axios.post("http://localhost:3000/api/send-request", {
+            const res = await axios.post("/api/send-request", {
                 method,
                 url,
                 body:
-                    (method === "POST" || method === "PUT") && body
+                    (method === "POST" || method === "PUT" || method === "DELETE") && body
                         ? JSON.parse(body)
                         : {},
             });
@@ -60,7 +60,7 @@ export default function RequestForm() {
                     Send
                 </button>
             </div>
-            {(method === "POST" || method === "PUT") && (
+            {(method === "POST" || method === "PUT" || method === "DELETE") && (
                 <textarea
                     placeholder="Request Body (JSON)"
                     value={body}
