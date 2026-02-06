@@ -3,6 +3,16 @@ import { getOrm } from "@/lib/orm";
 import { RequestHistory } from "@/entities/RequestHistory";
 
 export async function GET(req: NextRequest) {
+  if (process.env.VERCEL === "1") {
+    return NextResponse.json({
+      ok: true,
+      history: [],
+      total: 0,
+      page: 1,
+      totalPages: 1,
+    });
+  }
+
   const orm = await getOrm();
   const em = orm.em.fork(); // request-scoped EntityManager
 

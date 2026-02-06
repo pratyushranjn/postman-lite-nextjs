@@ -4,8 +4,6 @@ import { getOrm } from "@/lib/orm";
 import { RequestHistory } from "@/entities/RequestHistory";
 
 export async function POST(req: NextRequest) {
-  const orm = await getOrm();
-  const em = orm.em.fork(); // request-scoped EntityManager
   const { method, url, body } = await req.json();
 
   if (!method || !url) {
@@ -19,16 +17,20 @@ export async function POST(req: NextRequest) {
     const response = await axios({ method, url, data: body });
     console.log(response);
 
-    const history = em.create(RequestHistory, {
-      method,
-      url,
-      body: JSON.stringify(body ?? null),
-      response: JSON.stringify(response.data),
-      createdAt: new Date(),
-    });
+    if (process.env.VERCEL !== "1") {
+      const orm = await getOrm();
+      const em = orm.em.fork(); // request-scoped EntityManager
+      const history = em.create(RequestHistory, {
+        method,
+        url,
+        body: JSON.stringify(body ?? null),
+        response: JSON.stringify(response.data),
+        createdAt: new Date(),
+      });
 
-    em.persist(history);
-    await em.flush();
+      em.persist(history);
+      await em.flush();
+    }
 
     return NextResponse.json(response.data);
   } catch (err) {
